@@ -1,0 +1,473 @@
+@page "/dashboard"
+@using Kinshe.AIContentFactory.Models.Dashboard
+@using Kinshe.AIContentFactory.Services
+@inject IManagerDashboardService DashboardService
+@inject NavigationManager Navigation
+
+<PageTitle>Kinshe AI - Manager Dashboard</PageTitle>
+
+<div class="dashboard-container">
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="header-left">
+                <button class="mobile-menu-toggle" @onclick="ToggleMobileMenu">
+                    <span class="hamburger"></span>
+                </button>
+                <h1 class="dashboard-title">
+                    <span class="logo-icon">🚀</span>
+                    Kinshe AI
+                </h1>
+            </div>
+            <div class="header-right">
+                <div class="quick-stats-mobile">
+                    <span class="stat-badge revenue">$@Model?.Stats.TotalRevenueThisMonth.ToString("N0")</span>
+                    <span class="stat-badge pending">@Model?.Stats.ArticlesPendingApproval</span>
+                </div>
+                <button class="profile-btn" @onclick="OpenProfile">
+                    <span class="avatar">@GetUserInitials()</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Navigation Overlay -->
+    <div class="mobile-nav-overlay @(showMobileMenu ? "active" : "")" @onclick="CloseMobileMenu"></div>
+    
+    <!-- Sidebar Navigation -->
+    <nav class="dashboard-sidebar @(showMobileMenu ? "mobile-active" : "")">
+        <div class="nav-section">
+            <a href="/dashboard" class="nav-item active">
+                <span class="nav-icon">📊</span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="/dashboard/review-queue" class="nav-item @(pendingCount > 0 ? "has-badge" : "")">
+                <span class="nav-icon">⚠️</span>
+                <span class="nav-text">Review Queue</span>
+                @if (pendingCount > 0)
+                {
+                    <span class="nav-badge">@pendingCount</span>
+                }
+            </a>
+            <a href="/dashboard/articles" class="nav-item">
+                <span class="nav-icon">📝</span>
+                <span class="nav-text">All Articles</span>
+            </a>
+            <a href="/dashboard/analytics" class="nav-item">
+                <span class="nav-icon">📈</span>
+                <span class="nav-text">Analytics</span>
+            </a>
+            <a href="/dashboard/finance" class="nav-item">
+                <span class="nav-icon">💰</span>
+                <span class="nav-text">Finance</span>
+            </a>
+            <a href="/dashboard/compliance" class="nav-item">
+                <span class="nav-icon">🛡️</span>
+                <span class="nav-text">Compliance</span>
+            </a>
+            <a href="/dashboard/settings" class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-text">Settings</span>
+            </a>
+        </div>
+        
+        <div class="nav-footer">
+            <div class="ai-status">
+                <span class="status-dot active"></span>
+                <span class="status-text">AI Online</span>
+            </div>
+            <button class="logout-btn" @onclick="Logout">
+                <span class="nav-icon">🚪</span>
+                <span class="nav-text">Logout</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        @if (isLoading)
+        {
+            <div class="loading-state">
+                <div class="spinner"></div>
+                <p>Loading your dashboard...</p>
+            </div>
+        }
+        else if (Model != null)
+        {
+            <!-- Alert Banner for Critical Items -->
+            @if (Model.Stats.HighRiskArticles > 0 || Model.ActiveViolations.Count > 0)
+            {
+                <div class="alert-banner critical">
+                    <div class="alert-content">
+                        <span class="alert-icon">🚨</span>
+                        <div class="alert-text">
+                            <strong>Attention Required:</strong>
+                            @if (Model.Stats.HighRiskArticles > 0)
+                            {
+                                <span>@Model.Stats.HighRiskArticles high-risk articles need review.</span>
+                            }
+                            @if (Model.ActiveViolations.Count > 0)
+                            {
+                                <span>@Model.ActiveViolations.Count policy violations to resolve.</span>
+                            }
+                        </div>
+                        <button class="alert-action-btn" @onclick='() => Navigation.NavigateTo("/dashboard/review-queue")'>
+                            Review Now
+                        </button>
+                    </div>
+                </div>
+            }
+
+            <!-- Key Metrics Cards -->
+            <div class="metrics-grid">
+                <!-- Revenue Card -->
+                <div class="metric-card revenue-card">
+                    <div class="card-header">
+                        <span class="card-icon">💰</span>
+                        <h3 class="card-title">Revenue This Month</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="metric-value">$@Model.RevenueOverview.TotalRevenue.ToString("N2")</div>
+                        <div class="metric-breakdown">
+                            <div class="breakdown-item">
+                                <span class="label">Ad Revenue:</span>
+                                <span class="value">$@Model.RevenueOverview.AdRevenue.ToString("N2")</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span class="label">Affiliate:</span>
+                                <span class="value">$@Model.RevenueOverview.AffiliateRevenue.ToString("N2")</span>
+                            </div>
+                            <div class="breakdown-item profit">
+                                <span class="label">Profit:</span>
+                                <span class="value">$@Model.RevenueOverview.RevenueVsAICost.ToString("N2")</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Articles Card -->
+                <div class="metric-card articles-card">
+                    <div class="card-header">
+                        <span class="card-icon">📝</span>
+                        <h3 class="card-title">Content Status</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="metric-value">@Model.Stats.TotalArticles</div>
+                        <div class="metric-label">Total Articles</div>
+                        <div class="metric-breakdown">
+                            <div class="breakdown-item">
+                                <span class="label">Published This Month:</span>
+                                <span class="value">@Model.Stats.PublishedArticlesThisMonth</span>
+                            </div>
+                            <div class="breakdown-item warning">
+                                <span class="label">Pending Approval:</span>
+                                <span class="value">@Model.Stats.ArticlesPendingApproval</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Operations Card -->
+                <div class="metric-card ai-card">
+                    <div class="card-header">
+                        <span class="card-icon">🤖</span>
+                        <h3 class="card-title">AI Operations</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="metric-value">$@Model.Stats.TotalAICostThisMonth.ToString("N2")</div>
+                        <div class="metric-label">This Month</div>
+                        <div class="metric-breakdown">
+                            <div class="breakdown-item">
+                                <span class="label">Active Topics:</span>
+                                <span class="value">@Model.Stats.ActiveTopics</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span class="label">ROI:</span>
+                                <span class="value success">@(((Model.RevenueOverview.TotalRevenue / Model.Stats.TotalAICostThisMonth) * 100).ToString("N0"))%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Risk Alert Card -->
+                <div class="metric-card risk-card @(Model.Stats.HighRiskArticles > 0 ? "has-issues" : "")">
+                    <div class="card-header">
+                        <span class="card-icon">⚠️</span>
+                        <h3 class="card-title">Risk Monitoring</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="metric-value @(Model.Stats.HighRiskArticles > 0 ? "warning" : "success")">
+                            @Model.Stats.HighRiskArticles
+                        </div>
+                        <div class="metric-label">High-Risk Articles</div>
+                        <div class="metric-breakdown">
+                            <div class="breakdown-item">
+                                <span class="label">Needs Review:</span>
+                                <span class="value">@Model.Stats.ArticlesRequiringHumanReview</span>
+                            </div>
+                        </div>
+                        @if (Model.Stats.HighRiskArticles > 0)
+                        {
+                            <button class="card-action-btn" @onclick='() => Navigation.NavigateTo("/dashboard/review-queue")'>
+                                Review Now →
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Articles Requiring Review Section -->
+            @if (Model.ArticlesRequiringReview.Count > 0)
+            {
+                <section class="dashboard-section">
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <span class="title-icon">🔴</span>
+                            Requires Your Attention (@Model.ArticlesRequiringReview.Count)
+                        </h2>
+                        <a href="/dashboard/review-queue" class="section-action">View All →</a>
+                    </div>
+                    
+                    <div class="review-list">
+                        @foreach (var article in Model.ArticlesRequiringReview.Take(5))
+                        {
+                            <div class="review-item risk-@article.RiskLevel.ToString().ToLower()" @onclick="() => ReviewArticle(article.ArticleId)">
+                                <div class="review-item-main">
+                                    <div class="review-item-header">
+                                        <span class="risk-badge @article.RiskLevel.ToString().ToLower()">
+                                            @article.RiskLevel
+                                        </span>
+                                        <span class="review-date">@article.CreatedAt.ToString("MMM dd, HH:mm")</span>
+                                    </div>
+                                    <h4 class="review-title">@article.Title</h4>
+                                    <div class="review-issues">
+                                        @if (article.FailedFactChecks > 0)
+                                        {
+                                            <span class="issue-tag">❌ @article.FailedFactChecks fact-check issues</span>
+                                        }
+                                        @if (article.PolicyViolations > 0)
+                                        {
+                                            <span class="issue-tag">🚫 @article.PolicyViolations policy violations</span>
+                                        }
+                                        @if (article.PlagiarismScore > 30)
+                                        {
+                                            <span class="issue-tag">📄 @article.PlagiarismScore% similarity</span>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="review-item-action">
+                                    <button class="review-btn">Review</button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+
+            <!-- Top Performing Content -->
+            @if (Model.TopPerformingContent.Count > 0)
+            {
+                <section class="dashboard-section">
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <span class="title-icon">🏆</span>
+                            Top Performers
+                        </h2>
+                        <a href="/dashboard/analytics" class="section-action">View All →</a>
+                    </div>
+                    
+                    <div class="performance-grid">
+                        @foreach (var article in Model.TopPerformingContent.Take(3))
+                        {
+                            <div class="performance-card" @onclick="() => ViewArticle(article.ArticleId)">
+                                <div class="performance-rank">#@(Model.TopPerformingContent.IndexOf(article) + 1)</div>
+                                <h4 class="performance-title">@article.Title</h4>
+                                <div class="performance-stats">
+                                    <div class="stat">
+                                        <span class="stat-label">Views</span>
+                                        <span class="stat-value">@article.Views.ToString("N0")</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-label">Revenue</span>
+                                        <span class="stat-value revenue">$@article.RevenueGenerated.ToString("N2")</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-label">Conv. Rate</span>
+                                        <span class="stat-value">@article.ConversionRate.ToString("P1")</span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+
+            <!-- AI Spending Breakdown -->
+            @if (Model.AISpending.Count > 0)
+            {
+                <section class="dashboard-section">
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <span class="title-icon">💳</span>
+                            AI Spending
+                        </h2>
+                        <a href="/dashboard/finance" class="section-action">Details →</a>
+                    </div>
+                    
+                    <div class="spending-table-container">
+                        <table class="spending-table">
+                            <thead>
+                                <tr>
+                                    <th>Model</th>
+                                    <th class="text-right">Operations</th>
+                                    <th class="text-right hide-mobile">Tokens</th>
+                                    <th class="text-right">Cost</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var spending in Model.AISpending)
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>@spending.ModelUsed</strong>
+                                        </td>
+                                        <td class="text-right">@spending.OperationCount.ToString("N0")</td>
+                                        <td class="text-right hide-mobile">@spending.TotalTokens.ToString("N0")</td>
+                                        <td class="text-right">
+                                            <strong>$@spending.TotalCost.ToString("N2")</strong>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr class="total-row">
+                                    <td><strong>Total</strong></td>
+                                    <td class="text-right"><strong>@Model.AISpending.Sum(s => s.OperationCount).ToString("N0")</strong></td>
+                                    <td class="text-right hide-mobile"><strong>@Model.AISpending.Sum(s => s.TotalTokens).ToString("N0")</strong></td>
+                                    <td class="text-right"><strong>$@Model.AISpending.Sum(s => s.TotalCost).ToString("N2")</strong></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </section>
+            }
+
+            <!-- Policy Violations (if any) -->
+            @if (Model.ActiveViolations.Count > 0)
+            {
+                <section class="dashboard-section violations-section">
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <span class="title-icon">🚫</span>
+                            Active Policy Violations
+                        </h2>
+                    </div>
+                    
+                    <div class="violations-list">
+                        @foreach (var violation in Model.ActiveViolations)
+                        {
+                            <div class="violation-item severity-@violation.Severity.ToString().ToLower()">
+                                <div class="violation-header">
+                                    <span class="severity-badge @violation.Severity.ToString().ToLower()">
+                                        @violation.Severity
+                                    </span>
+                                    <span class="violation-type">@violation.Type</span>
+                                </div>
+                                <h4 class="violation-article">@violation.ArticleTitle</h4>
+                                <p class="violation-description">@violation.Description</p>
+                                <div class="violation-footer">
+                                    <span class="violation-date">Detected @violation.DetectedAt.ToString("MMM dd, HH:mm")</span>
+                                    <button class="resolve-btn" @onclick="() => ResolveViolation(violation.ViolationId)">
+                                        Resolve
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+        }
+        else
+        {
+            <div class="error-state">
+                <span class="error-icon">⚠️</span>
+                <p>Unable to load dashboard data. Please try again.</p>
+                <button class="retry-btn" @onclick="LoadDashboard">Retry</button>
+            </div>
+        }
+    </main>
+</div>
+
+@code {
+    private ManagerDashboardViewModel? Model { get; set; }
+    private bool isLoading = true;
+    private bool showMobileMenu = false;
+    private int pendingCount => Model?.ArticlesRequiringReview.Count ?? 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDashboard();
+    }
+
+    private async Task LoadDashboard()
+    {
+        isLoading = true;
+        StateHasChanged();
+        
+        try
+        {
+            Model = await DashboardService.GetDashboardDataAsync();
+        }
+        catch (Exception ex)
+        {
+            // Log error
+            Console.WriteLine($"Dashboard load error: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private void ToggleMobileMenu()
+    {
+        showMobileMenu = !showMobileMenu;
+    }
+
+    private void CloseMobileMenu()
+    {
+        showMobileMenu = false;
+    }
+
+    private void ReviewArticle(int articleId)
+    {
+        Navigation.NavigateTo($"/dashboard/review/{articleId}");
+    }
+
+    private void ViewArticle(int articleId)
+    {
+        Navigation.NavigateTo($"/dashboard/articles/{articleId}");
+    }
+
+    private void ResolveViolation(int violationId)
+    {
+        Navigation.NavigateTo($"/dashboard/compliance/violation/{violationId}");
+    }
+
+    private void OpenProfile()
+    {
+        Navigation.NavigateTo("/dashboard/profile");
+    }
+
+    private void Logout()
+    {
+        Navigation.NavigateTo("/logout");
+    }
+
+    private string GetUserInitials()
+    {
+        // TODO: Get from authenticated user
+        return "KA";
+    }
+}
