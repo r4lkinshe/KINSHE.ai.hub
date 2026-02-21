@@ -28,6 +28,14 @@ public class ContentFactoryContext : IdentityDbContext<ApplicationUser>
     public DbSet<ArticleReviewMetadata> ArticleReviewMetadata { get; set; }
     public DbSet<LegalComplianceRecord> LegalComplianceRecords { get; set; }
 
+    public DbSet<Category> Categories { get; set; }
+    public DbSet<ArticleCategory> ArticleCategories { get; set; }
+    public DbSet<Subscriber> Subscribers { get; set; }
+    public DbSet<AdCampaign> AdCampaigns { get; set; }
+    public DbSet<UserReadingProfile> UserReadingProfiles { get; set; }
+    public DbSet<NewsletterCampaign> NewsletterCampaigns { get; set; }
+    public DbSet<NewsletterArticle> NewsletterArticles { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -267,6 +275,107 @@ public class ContentFactoryContext : IdentityDbContext<ApplicationUser>
                 .WithOne()
                 .HasForeignKey<LegalComplianceRecord>(e => e.ArticleId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Category>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => e.Slug).IsUnique();
+            entity.HasIndex(e => e.IsActive);
+            entity.HasIndex(e => e.DisplayOrder);
+
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.Slug).IsRequired().HasMaxLength(120);
+        });
+
+        modelBuilder.Entity<ArticleCategory>(entity =>
+        {
+            entity.HasKey(e => new { e.ArticleId, e.CategoryId });
+
+            entity.HasOne(e => e.Article)
+                .WithMany()
+                .HasForeignKey(e => e.ArticleId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.Category)
+                .WithMany(c => c.ArticleCategories)
+                .HasForeignKey(e => e.CategoryId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(e => e.IsPrimary);
+        });
+
+        modelBuilder.Entity<Subscriber>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => e.Email).IsUnique();
+            entity.HasIndex(e => e.IsActive);
+            entity.HasIndex(e => e.IsVerified);
+            entity.HasIndex(e => new { e.IsActive, e.IsVerified });
+
+            entity.Property(e => e.Email).IsRequired().HasMaxLength(255);
+        });
+
+        modelBuilder.Entity<AdCampaign>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => e.CategoryId);
+            entity.HasIndex(e => e.IsActive);
+            entity.HasIndex(e => e.AdType);
+            entity.HasIndex(e => new { e.IsActive, e.Priority });
+            entity.HasIndex(e => new { e.StartDate, e.EndDate });
+
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.CommissionRate).HasPrecision(5, 2);
+            entity.Property(e => e.Revenue).HasPrecision(18, 2);
+
+            entity.HasOne(e => e.Category)
+                .WithMany(c => c.AdCampaigns)
+                .HasForeignKey(e => e.CategoryId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<UserReadingProfile>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => e.SessionId);
+            entity.HasIndex(e => e.UserId);
+            entity.HasIndex(e => e.ArticleId);
+            entity.HasIndex(e => e.ViewedAt);
+            entity.HasIndex(e => new { e.SessionId, e.ArticleId });
+
+            entity.HasOne(e => e.Article)
+                .WithMany()
+                .HasForeignKey(e => e.ArticleId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<NewsletterCampaign>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => e.Status);
+            entity.HasIndex(e => e.ScheduledFor);
+            entity.HasIndex(e => e.SentAt);
+            entity.HasIndex(e => new { e.Status, e.ScheduledFor });
+
+            entity.Property(e => e.Subject).IsRequired().HasMaxLength(300);
+        });
+
+        modelBuilder.Entity<NewsletterArticle>(entity =>
+        {
+            entity.HasKey(e => new { e.NewsletterCampaignId, e.ArticleId });
+
+            entity.HasOne(e => e.NewsletterCampaign)
+                .WithMany(n => n.FeaturedArticles)
+                .HasForeignKey(e => e.NewsletterCampaignId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.Article)
+                .WithMany()
+                .HasForeignKey(e => e.ArticleId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(e => e.DisplayOrder);
         });
     }
 }

@@ -48,8 +48,10 @@ public enum ContentRiskLevel
 public enum ArticleStatus
 {
     Draft,
+    PendingReview,
     PendingApproval,
     Approved,
     Published,
-    Rejected
+    Rejected,
+    Archived
 }

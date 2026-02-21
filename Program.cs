@@ -83,6 +83,18 @@ builder.Services.AddMemoryCache(); // Required for SecurityService
 
 // Kinshe AI Services
 builder.Services.AddScoped<ISecurityService, SecurityService>();
+
+// NEW MONETIZATION SERVICES
+builder.Services.AddHttpClient<IRssFeedService, RssFeedService>();
+builder.Services.AddHttpClient<IGeminiService, GeminiService>();
+builder.Services.AddHttpClient<IEmailService, EmailService>();
+builder.Services.AddScoped<INewsletterService, NewsletterService>();
+builder.Services.AddScoped<ITargetedAdService, TargetedAdService>();
+
+// BACKGROUND AUTOMATION SERVICES
+builder.Services.AddHostedService<AutomatedNewsAggregatorService>();
+builder.Services.AddHostedService<WeeklyNewsletterBackgroundService>();
+
 // TODO: Uncomment these after implementing the services
 // builder.Services.AddScoped<IAIContentService, AIContentService>();
 // builder.Services.AddScoped<IManagerDashboardService, ManagerDashboardService>();
