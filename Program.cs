@@ -32,7 +32,7 @@ if (!builder.Environment.IsDevelopment())
 // DATABASE
 // ============================================
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
-    ?? "Server=(localdb)\\mssqllocaldb;Database=KinsheAI;Trusted_Connection=true;MultipleActiveResultSets=true";
+    ?? "Server=(localdb)\\mssqllocaldb;Database=NetXAI;Trusted_Connection=true;MultipleActiveResultSets=true";
 
 builder.Services.AddDbContext<ContentFactoryContext>(options =>
     options.UseSqlServer(connectionString));

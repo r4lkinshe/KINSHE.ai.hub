@@ -1,4 +1,4 @@
-# 🚀 Kinshe AI Hub - Setup Guide for Monetization
+# 🚀 NetX AI - Setup Guide for Monetization
 
 ## 📋 Overview
 This guide will help you set up the automated news aggregation, AI summarization, newsletter, and targeted ad system using **100% FREE** services.
@@ -38,14 +38,14 @@ This guide will help you set up the automated news aggregation, AI summarization
 4. Verify your email
 5. Go to **Settings → API Keys**
 6. Click **"Create API Key"**
-7. Name it `KinsheAI` and select **Full Access**
+7. Name it `NetXAI` and select **Full Access**
 8. Copy the key (starts with `SG.`)
 9. Add to `appsettings.json`:
 ```json
 "SendGrid": {
   "ApiKey": "SG.XXXXXXXXXXXXXXXXXXXXXXXXX",
   "FromEmail": "noreply@yourdomain.com",
-  "FromName": "Kinshe AI Hub"
+  "FromName": "NetX AI"
 }
 ```
 
@@ -61,7 +61,7 @@ Run these commands in **Visual Studio Package Manager Console**:
 
 ```powershell
 # Create the initial migration
-Add-Migration InitialKinsheAIHub
+Add-Migration InitialNetXAI
 
 # Update the database
 Update-Database
@@ -69,7 +69,7 @@ Update-Database
 
 Or use **CLI**:
 ```bash
-dotnet ef migrations add InitialKinsheAIHub
+dotnet ef migrations add InitialNetXAI
 dotnet ef database update
 ```
 
@@ -80,7 +80,7 @@ dotnet ef database update
 Create a seed file or run this SQL manually in **SQL Server Object Explorer**:
 
 ```sql
-USE KinsheAI;
+USE NetXAI;
 
 -- Insert Categories
 INSERT INTO Categories (Name, Slug, Description, IsActive, DisplayOrder, CreatedAt)

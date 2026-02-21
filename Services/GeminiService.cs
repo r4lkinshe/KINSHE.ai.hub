@@ -91,7 +91,7 @@ Write only the headline, nothing else:";
     {
         var combinedSummaries = string.Join("\n\n---\n\n", articleSummaries.Take(3));
 
-        var prompt = $@"You are writing the weekly 'Fresh Take' newsletter for Kinshe AI Hub - a tech and AI news platform.
+        var prompt = $@"You are writing the weekly 'Fresh Take' newsletter for NetX AI - a tech and AI news platform.
 
 Synthesize these three tech events from this week into a cohesive, conversational 400-word newsletter that:
 - Connects the stories to show bigger industry trends

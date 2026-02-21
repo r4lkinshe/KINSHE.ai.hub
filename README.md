@@ -1,4 +1,4 @@
-# 🚀 Kinshe AI Content Factory
+# 🚀 NetX AI Content Factory
 
 **An autonomous, manager-focused AI content platform with enterprise-level safety, compliance, legal protection, and profitability features.**
 
@@ -11,7 +11,7 @@
 ### 1. Database Setup
 ```powershell
 cd "C:\Users\kolad\source\repos\Kinshe.AIContentFactory"
-dotnet ef migrations add InitialKinsheAISetup
+dotnet ef migrations add InitialNetXAISetup
 dotnet ef database update
 ```
 
@@ -20,7 +20,7 @@ Update `appsettings.json`:
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=KinsheAI;..."
+    "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=NetXAI;..."
   },
   "OpenAI": {
     "ApiKey": "YOUR_API_KEY"

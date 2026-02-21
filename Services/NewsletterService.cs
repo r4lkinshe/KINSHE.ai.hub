@@ -217,10 +217,10 @@ public class NewsletterService : INewsletterService
         var articlesHtml = string.Join("", articles.Select(a => $@"
             <div style='margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid #eee;'>
                 <h3 style='color: #2563eb; margin-bottom: 10px;'>
-                    <a href='https://kinsheai.com/article/{a.Slug}' style='color: #2563eb; text-decoration: none;'>{a.Title}</a>
+                    <a href='https://netxai.com/article/{a.Slug}' style='color: #2563eb; text-decoration: none;'>{a.Title}</a>
                 </h3>
                 <p style='color: #666; line-height: 1.6;'>{a.MetaDescription}</p>
-                <a href='https://kinsheai.com/article/{a.Slug}' style='color: #2563eb; text-decoration: none; font-weight: 500;'>Read More →</a>
+                <a href='https://netxai.com/article/{a.Slug}' style='color: #2563eb; text-decoration: none; font-weight: 500;'>Read More →</a>
             </div>
         "));
 
@@ -233,7 +233,7 @@ public class NewsletterService : INewsletterService
 </head>
 <body style='font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;'>
     <div style='background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px 20px; text-align: center; border-radius: 10px 10px 0 0;'>
-        <h1 style='color: white; margin: 0; font-size: 28px;'>Kinshe AI Hub</h1>
+        <h1 style='color: white; margin: 0; font-size: 28px;'>NetX AI</h1>
         <p style='color: #f0f0f0; margin-top: 10px;'>Fresh Take on AI & Tech</p>
     </div>
     
@@ -249,7 +249,7 @@ public class NewsletterService : INewsletterService
 
         <div style='margin-top: 40px; padding-top: 20px; border-top: 2px solid #eee; text-align: center;'>
             <p style='color: #666; font-size: 14px;'>
-                You're receiving this because you subscribed to Kinshe AI Hub.<br>
+                You're receiving this because you subscribed to NetX AI.<br>
                 <a href='{{{{UnsubscribeUrl}}}}' style='color: #666;'>Unsubscribe</a>
             </p>
         </div>
